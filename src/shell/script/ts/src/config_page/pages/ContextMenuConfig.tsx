@@ -17,7 +17,8 @@ import { memo, useContext, useState } from "react";
 
 const LANGUAGES = [
     { value: "zh-CN", label: "简体中文" },
-    { value: "en-US", label: "English" }
+    { value: "en-US", label: "English" },
+    { value: "ru-RU", label: "Русский" }
 ];
 
 const GALLERY_WIDTH = CONTENT_WIDTH - SCROLL_GUTTER - 2 - 32;
