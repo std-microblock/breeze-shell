@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import * as shell from 'mshell';
 import zhCN from './locales/zh-CN.json';
 import enUS from './locales/en-US.json';
+import ruRU from './locales/ru-RU.json';
 
 i18next
     .use(initReactI18next)
@@ -15,6 +16,9 @@ i18next
             },
             'en-US': {
                 translation: enUS
+            },
+            'ru-RU': {
+                translation: ruRU
             }
         },
         interpolation: {
