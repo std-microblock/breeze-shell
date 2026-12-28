@@ -55,8 +55,10 @@ namespace mb_shell {
 window_proc_hook entry::main_window_loop_hook{};
 
 script_context &main_script_context() {
-    static script_context ctx;
-    return ctx;
+    // Intentionally leak to avoid running ~script_context() under loader lock
+    // during LdrShutdownProcess after background threads have been terminated.
+    static auto *ctx = new script_context();
+    return *ctx;
 }
 
 void main() {

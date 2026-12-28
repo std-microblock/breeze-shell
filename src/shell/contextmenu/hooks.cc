@@ -26,7 +26,13 @@
 
 std::atomic_int mb_shell::context_menu_hooks::block_js_reload = 0;
 
-static auto renderer_thread = mb_shell::task_queue{};
+// Lazy, intentionally-leaked singleton so task_queue neither spawns a worker
+// thread during DLL_PROCESS_ATTACH static init nor calls worker.join() under
+// loader lock during LdrShutdownProcess (DLL_PROCESS_DETACH).
+static mb_shell::task_queue &renderer_thread() {
+    static auto *queue = new mb_shell::task_queue();
+    return *queue;
+}
 
 namespace {
 std::atomic<void *> current_live_menu_handle = nullptr;
@@ -416,7 +422,7 @@ mb_shell::track_popup_menu(mb_shell::menu menu, int x, int y,
     auto previous_foreground = GetForegroundWindow();
     auto previous_focus = GetFocus();
     bool took_keyboard_focus = false;
-    auto selected_menu_future = renderer_thread.add_task([&]() {
+    auto selected_menu_future = renderer_thread().add_task([&]() {
         set_thread_name("breeze::renderer_thread");
         try {
             struct live_menu_guard {

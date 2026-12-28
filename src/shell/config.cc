@@ -213,8 +213,14 @@ void config::run_config_loader() {
     spdlog::info("config file: {}", config_path.string());
     config::read_config();
 
-    static auto watcher =
-        wtr::watch(config::data_directory(), [](const wtr::event &e) {
+    // Intentionally leak the file watcher for the lifetime of the process.
+    // During LdrShutdownProcess (DLL_PROCESS_DETACH -> execute_onexit_table),
+    // Windows has already terminated all other threads; running ~wtr::watch()
+    // there blocks forever in std::future::wait() (_Cnd_wait) waiting on its
+    // already-terminated background thread, leaving zombie explorer.exe
+    // processes that stall CLSID_ShellWindows (rundll32.exe).
+    static auto *watcher =
+        new wtr::watch(config::data_directory(), [](const wtr::event &e) {
             if (e.path_name.filename() != "config.json") {
                 return;
             }
@@ -226,6 +232,7 @@ void config::run_config_loader() {
                 spdlog::warn("Config reload failed: unknown error");
             }
         });
+    (void)watcher;
 }
 void config::animated_float_conf::apply_to(ui::sp_anim_float &anim,
                                            float delay) {

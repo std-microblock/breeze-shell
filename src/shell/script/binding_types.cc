@@ -1207,7 +1207,7 @@ struct Timer {
 
 std::mutex timers_mutex;
 std::list<std::unique_ptr<Timer>> timers;
-std::optional<std::thread> timer_thread;
+bool timer_thread_started = false;
 int next_timer_id = 0;
 
 void timer_thread_func() {
@@ -1253,8 +1253,9 @@ void timer_thread_func() {
 
 int add_timer(std::function<void()> callback, int delay, bool repeat) {
     std::lock_guard lock(timers_mutex);
-    if (!timer_thread) {
-        timer_thread = std::thread(timer_thread_func);
+    if (!timer_thread_started) {
+        timer_thread_started = true;
+        std::thread(timer_thread_func).detach();
     }
 
     auto timer = std::make_unique<Timer>();
